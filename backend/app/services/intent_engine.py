@@ -67,6 +67,23 @@ def _extract_gateway_filter(text: str) -> str | None:
         return "Wallet"
     return None
 
+def _has_accessibility_cue(text: str) -> bool:
+    t = text.lower()
+    return any(
+        k in t
+        for k in [
+            "accessible",
+            "accessibility",
+            "high contrast",
+            "high-contrast",
+            "simple mode",
+            "large text",
+            "large high-contrast",
+            "wizard",
+            "guided",
+        ]
+    )
+
 
 def classify_intent_deterministic(prompt: str, context: ContextState) -> IntentResult:
     text = prompt.strip().lower()
@@ -147,6 +164,8 @@ def classify_intent_deterministic(prompt: str, context: ContextState) -> IntentR
     )
 
 
+
+
 async def classify_intent_ollama(prompt: str, context: ContextState) -> IntentResult:
     url = f"{settings.ollama_base_url.rstrip('/')}/api/chat"
     user_message = (
@@ -189,12 +208,16 @@ async def classify_intent_ollama(prompt: str, context: ContextState) -> IntentRe
     extracted_filters = {}
     if parsed.gateway_filter != "none":
         extracted_filters["gateway"] = parsed.gateway_filter
+    else:
+        fallback_gw = _extract_gateway_filter(prompt.lower())
+        if fallback_gw:
+            extracted_filters["gateway"] = fallback_gw
 
     return IntentResult(
         intent=parsed.intent,
         confidence=parsed.confidence,
         inferred_urgency=None if parsed.inferred_urgency == "none" else parsed.inferred_urgency,
-        inferred_accessibility=parsed.inferred_accessibility,
+        inferred_accessibility=parsed.inferred_accessibility or _has_accessibility_cue(prompt),
         extracted_filters=extracted_filters,
         reasoning=parsed.reasoning,
         source="llm",
@@ -229,6 +252,8 @@ async def check_llm_health() -> dict:
             "model_ready": False,
             "detail": str(exc),
         }
+
+
 
 
 async def classify_intent(prompt: str, context: ContextState) -> IntentResult:

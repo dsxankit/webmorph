@@ -202,6 +202,17 @@ def build_morphed_manifest(db: Session, intent_result: IntentResult, context: Co
                 props={"filter_gateway": intent_result.extracted_filters.get("gateway")},
             )
         )
+    
+    # Auto-balance trailing partial row on 12-column desktop layouts
+    if policy.columns == 12 and widgets:
+        row_sum = 0
+        for w in widgets:
+            if row_sum + w.span > 12:
+                row_sum = w.span
+            else:
+                row_sum += w.span
+        if 0 < row_sum < 12:
+            widgets[-1].span = min(12, widgets[-1].span + (12 - row_sum))
 
     visible_count = len(widgets)
     hidden_irrelevant = max(0, 16 - visible_count)

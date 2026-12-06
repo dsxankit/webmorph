@@ -82,28 +82,28 @@ export const useMorphStore = defineStore('morph', {
     },
 
     async submitMorph(customPrompt = null) {
-      const targetPrompt = (customPrompt ?? this.prompt).trim()
-      if (!targetPrompt) {
-        await this.loadDefault()
-        return
-      }
-      this.prompt = targetPrompt
-      this.isMorphing = true
-      this.error = null
-      try {
-        const { data } = await apiClient.post('/morph', {
-          prompt: targetPrompt,
-          context: this.context,
-        })
-        this.manifest = data
-        this.context = { ...data.context }
-        this.activeStep = data.navigation.active_step
-        await this.fetchOpsData(data.extracted_filters?.gateway || null)
-      } catch (err) {
-        this.error = `Morph failed: ${err.response?.data?.detail || err.message}`
-      } finally {
-        this.isMorphing = false
-      }
+        const targetPrompt = (customPrompt ?? this.prompt).trim()
+        if (!targetPrompt) {
+            await this.loadDefault()
+            return
+        }
+        this.prompt = targetPrompt
+        this.isMorphing = true
+        this.error = null
+        try {
+            const { data } = await apiClient.post('/morph', {
+            prompt: targetPrompt,
+            context: this.context,
+            })
+            this.manifest = data
+            // Keep manual ContextBar toggles intact; effective overrides show in MorphExplainer
+            this.activeStep = data.navigation.active_step
+            await this.fetchOpsData(data.extracted_filters?.gateway || null)
+        } catch (err) {
+            this.error = `Morph failed: ${err.response?.data?.detail || err.message}`
+        } finally {
+            this.isMorphing = false
+        }
     },
 
     async runScenario(scenario) {
