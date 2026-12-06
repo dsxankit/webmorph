@@ -1,4 +1,5 @@
 <script setup>
+import { Pin, EyeOff } from 'lucide-vue-next'
 import { useMorphStore } from '../../stores/morphStore'
 import { useAdaptiveLayout } from '../../composables/useAdaptiveLayout'
 import { widgetRegistry } from '../../registry/widgetRegistry'
@@ -36,9 +37,32 @@ function isHighlighted(widget) {
             </span>
             <h2 class="font-semibold truncate text-sm">{{ widget.title }}</h2>
           </div>
-          <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border shrink-0" :class="theme.badgeClass">
-            {{ widget.category }}
-          </span>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Real-time Adaptation Controls (Pin / Hide) -->
+            <template v-if="store.isMorphed">
+              <button
+                type="button"
+                @click="store.sendWidgetFeedback(widget.id, 'pin')"
+                class="p-1 rounded border border-slate-700/80 text-slate-400 hover:text-indigo-300 hover:border-indigo-500 transition cursor-pointer"
+                title="Pin widget to Priority 1 for this task"
+              >
+                <Pin class="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                @click="store.sendWidgetFeedback(widget.id, 'hide')"
+                class="p-1 rounded border border-slate-700/80 text-slate-400 hover:text-rose-300 hover:border-rose-500 transition cursor-pointer"
+                title="Hide widget from this task workspace"
+              >
+                <EyeOff class="w-3.5 h-3.5" />
+              </button>
+            </template>
+
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border shrink-0" :class="theme.badgeClass">
+              {{ widget.category }}
+            </span>
+          </div>
         </header>
 
         <!-- Dynamic Registered Widget Component -->

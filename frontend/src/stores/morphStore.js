@@ -104,6 +104,7 @@ export const useMorphStore = defineStore('morph', {
         } finally {
             this.isMorphing = false
         }
+
     },
 
     async runScenario(scenario) {
@@ -154,6 +155,51 @@ export const useMorphStore = defineStore('morph', {
         this.showToast(`Reset failed: ${err.message}`, 'error')
       } finally {
         this.actionBusy = false
+      }
+    },
+    async sendWidgetFeedback(widgetId, action) {
+      if (!this.manifest || !this.isMorphed) return
+      try {
+        await apiClient.post('/feedback', {
+          intent: this.manifest.intent,
+          widget_id: widgetId,
+          action,
+        })
+        const verb = action === 'pin' ? 'Pinned to P1' : 'Hidden from'
+        this.showToast(`${verb} "${this.manifest.intent}" workspace. Re-morphing...`, 'info')
+        await this.submitMorph(this.prompt)
+      } catch (err) {
+        this.showToast(`Feedback failed: ${err.message}`, 'error')
+      }
+    },
+
+    async rateLayout(action) {
+      if (!this.manifest || !this.isMorphed) return
+      try {
+        await apiClient.post('/feedback', {
+          intent: this.manifest.intent,
+          action,
+          note: `Rated layout ${action} for prompt: ${this.prompt}`,
+        })
+        this.showToast(
+          action === 'upvote'
+            ? 'Thanks! Saved positive layout feedback to adaptation history.'
+            : 'Feedback recorded — pin or hide any widget below to reshape this layout.',
+          'success'
+        )
+      } catch (err) {
+        this.showToast(`Rating failed: ${err.message}`, 'error')
+      }
+    },
+
+    async resetIntentPreferences() {
+      if (!this.manifest || !this.isMorphed) return
+      try {
+        await apiClient.delete(`/feedback/${this.manifest.intent}`)
+        this.showToast(`Cleared learned pin/hide overrides for ${this.manifest.intent}.`, 'info')
+        await this.submitMorph(this.prompt)
+      } catch (err) {
+        this.showToast(`Failed to clear preferences: ${err.message}`, 'error')
       }
     },
   },

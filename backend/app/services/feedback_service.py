@@ -5,10 +5,6 @@ from app.db.models import FeedbackLog
 
 
 def get_intent_preferences(db: Session, intent: str) -> dict[str, list[str]]:
-    """
-    Reads latest per-widget pin/hide preferences for an intent so manifest_builder
-    can dynamically adapt widget inclusion and priority.
-    """
     logs = (
         db.query(FeedbackLog)
         .filter(FeedbackLog.intent == intent, FeedbackLog.widget_id.isnot(None))
@@ -38,3 +34,28 @@ def record_feedback(
     db.commit()
     db.refresh(entry)
     return entry
+
+
+def clear_intent_preferences(db: Session, intent: str) -> int:
+    deleted = (
+        db.query(FeedbackLog)
+        .filter(FeedbackLog.intent == intent, FeedbackLog.action.in_(["pin", "hide"]))
+        .delete(synchronize_session=False)
+    )
+    db.commit()
+    return deleted
+
+
+def list_recent_feedback(db: Session, limit: int = 20) -> list[dict]:
+    rows = db.query(FeedbackLog).order_by(desc(FeedbackLog.created_at), desc(FeedbackLog.id)).limit(limit).all()
+    return [
+        {
+            "id": r.id,
+            "intent": r.intent,
+            "widget_id": r.widget_id,
+            "action": r.action,
+            "note": r.note,
+            "created_at": r.created_at.isoformat(),
+        }
+        for r in rows
+    ]

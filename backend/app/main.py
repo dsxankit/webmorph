@@ -8,6 +8,7 @@ from app.db.database import SessionLocal, init_db
 from app.db.seed import seed_database
 from app.routers import morph, operations
 from app.services.intent_engine import check_llm_health
+from app.routers import feedback, morph, operations
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 
@@ -32,6 +33,7 @@ app.add_middleware(
 
 app.include_router(operations.router)
 app.include_router(morph.router)
+app.include_router(feedback.router)
 
 
 @app.get("/api/health")
