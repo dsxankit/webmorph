@@ -1,0 +1,160 @@
+import { defineStore } from 'pinia'
+import { apiClient } from '../api/client'
+
+export const useMorphStore = defineStore('morph', {
+  state: () => ({
+    manifest: null,
+    opsData: null,
+    scenarios: [],
+    prompt: '',
+    context: {
+      device: 'desktop',
+      urgency: 'normal',
+      accessibility: false,
+    },
+    activeStep: 'all',
+    isMorphing: false,
+    isLoadingOps: false,
+    actionBusy: false,
+    toast: null,
+    error: null,
+    lastExport: null,
+  }),
+
+  getters: {
+    isMorphed: (state) => state.manifest && state.manifest.intent !== 'default_dashboard',
+    visibleWidgets: (state) => state.manifest?.widgets ?? [],
+    allowedControls: (state) => state.manifest?.controls ?? [],
+    hasControl: (state) => (controlId) => (state.manifest?.controls ?? []).includes(controlId),
+  },
+
+  actions: {
+    showToast(message, type = 'success') {
+      this.toast = { message, type, id: Date.now() }
+      setTimeout(() => {
+        if (this.toast && Date.now() - this.toast.id >= 3800) {
+          this.toast = null
+        }
+      }, 4000)
+    },
+
+    async init() {
+      this.error = null
+      await Promise.all([this.fetchScenarios(), this.loadDefault(), this.fetchOpsData()])
+    },
+
+    async fetchScenarios() {
+      try {
+        const { data } = await apiClient.get('/morph/scenarios')
+        this.scenarios = data
+      } catch (err) {
+        this.error = `Failed to load demo scenarios: ${err.message}`
+      }
+    },
+
+    async fetchOpsData(gateway = null) {
+      this.isLoadingOps = true
+      try {
+        const params = gateway && gateway !== 'all' ? { gateway } : {}
+        const { data } = await apiClient.get('/ops/dashboard', { params })
+        this.opsData = data
+      } catch (err) {
+        this.error = `Failed to load operational data: ${err.message}`
+      } finally {
+        this.isLoadingOps = false
+      }
+    },
+
+    async loadDefault() {
+      this.isMorphing = true
+      this.error = null
+      try {
+        const { data } = await apiClient.get('/morph/default', { params: this.context })
+        this.manifest = data
+        this.activeStep = data.navigation.active_step
+        this.prompt = ''
+        await this.fetchOpsData(null)
+      } catch (err) {
+        this.error = `Failed to load default dashboard: ${err.message}`
+      } finally {
+        this.isMorphing = false
+      }
+    },
+
+    async submitMorph(customPrompt = null) {
+      const targetPrompt = (customPrompt ?? this.prompt).trim()
+      if (!targetPrompt) {
+        await this.loadDefault()
+        return
+      }
+      this.prompt = targetPrompt
+      this.isMorphing = true
+      this.error = null
+      try {
+        const { data } = await apiClient.post('/morph', {
+          prompt: targetPrompt,
+          context: this.context,
+        })
+        this.manifest = data
+        this.context = { ...data.context }
+        this.activeStep = data.navigation.active_step
+        await this.fetchOpsData(data.extracted_filters?.gateway || null)
+      } catch (err) {
+        this.error = `Morph failed: ${err.response?.data?.detail || err.message}`
+      } finally {
+        this.isMorphing = false
+      }
+    },
+
+    async runScenario(scenario) {
+      this.prompt = scenario.prompt
+      this.context = { ...scenario.context }
+      await this.submitMorph(scenario.prompt)
+    },
+
+    async updateContext(patch) {
+      this.context = { ...this.context, ...patch }
+      if (this.isMorphed && this.prompt.trim()) {
+        await this.submitMorph(this.prompt)
+      } else {
+        await this.loadDefault()
+      }
+    },
+
+    setActiveStep(step) {
+      this.activeStep = step
+    },
+
+    async executeAction(actionEndpoint, payload) {
+      this.actionBusy = true
+      try {
+        const { data } = await apiClient.post(`/ops/actions/${actionEndpoint}`, payload)
+        if (actionEndpoint === 'export' && data.payload) {
+          this.lastExport = data.payload
+        }
+        this.showToast(data.message, data.status === 'ok' ? 'success' : 'error')
+        const activeGateway = this.manifest?.extracted_filters?.gateway || null
+        await this.fetchOpsData(activeGateway)
+        return data
+      } catch (err) {
+        this.showToast(`Action failed: ${err.message}`, 'error')
+      } finally {
+        this.actionBusy = false
+      }
+    },
+
+    async resetDemoData() {
+      this.actionBusy = true
+      try {
+        await apiClient.post('/ops/reset-seed')
+        const activeGateway = this.manifest?.extracted_filters?.gateway || null
+        await this.fetchOpsData(activeGateway)
+        this.showToast('Reset synthetic payment database to active UPI incident state.', 'info')
+      } catch (err) {
+        this.showToast(`Reset failed: ${err.message}`, 'error')
+      } finally {
+        this.actionBusy = false
+      }
+    },
+  },
+})

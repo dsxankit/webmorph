@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root {
+  --wm-gap: 1rem;
+  --wm-card-pad: 1rem;
+  --wm-font-size: 0.92rem;
+}
+
+.density-compact {
+  --wm-gap: 0.65rem;
+  --wm-card-pad: 0.75rem;
+  --wm-font-size: 0.84rem;
+}
+
+.density-comfortable {
+  --wm-gap: 1.25rem;
+  --wm-card-pad: 1.25rem;
+  --wm-font-size: 0.95rem;
+}
+
+.density-accessible {
+  --wm-gap: 1.5rem;
+  --wm-card-pad: 1.5rem;
+  --wm-font-size: 1.125rem;
+}
+
+.wm-grid {
+  gap: var(--wm-gap);
+}
+
+.wm-card {
+  padding: var(--wm-card-pad);
+  font-size: var(--wm-font-size);
+}
+
+/* High-contrast accessible mode */
+.theme-accessible {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+.theme-accessible .wm-card {
+  background-color: #0a0a0a !important;
+  border: 2px solid #facc15 !important;
+  color: #ffffff !important;
+}
+
+.theme-accessible button,
+.theme-accessible input,
+.theme-accessible select {
+  min-height: 48px;
+  font-size: 1.05rem;
+}
+
+.theme-accessible button:focus-visible,
+.theme-accessible input:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 2px;
+}
+
+/* Smooth CSS Grid morphing animations */
+.morph-move,
+.morph-enter-active,
+.morph-leave-active {
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-enter-from,
+.morph-leave-to {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+}
+
+.morph-leave-active {
+  position: absolute;
+}

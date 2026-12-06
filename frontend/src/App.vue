@@ -1,34 +1,54 @@
 <script setup>
-import { onMounted, ref } from 'vue'
-import { apiClient } from './api/client'
+import { onMounted } from 'vue'
+import { useMorphStore } from './stores/morphStore'
+import { useAdaptiveLayout } from './composables/useAdaptiveLayout'
 
-const health = ref(null)
-const error = ref(null)
+import ContextBar from './components/shell/ContextBar.vue'
+import IntentBar from './components/shell/IntentBar.vue'
+import DynamicNav from './components/shell/DynamicNav.vue'
+import MorphExplainer from './components/shell/MorphExplainer.vue'
+import MorphGrid from './components/shell/MorphGrid.vue'
 
-onMounted(async () => {
-  try {
-    const { data } = await apiClient.get('/health')
-    health.value = data
-  } catch (err) {
-    error.value = err.message
-  }
+const store = useMorphStore()
+const { theme, densityClass, viewportFrameClass } = useAdaptiveLayout(store)
+
+onMounted(() => {
+  store.init()
 })
 </script>
 
 <template>
-  <main class="min-h-screen bg-slate-950 text-slate-100 p-8">
-    <div class="max-w-xl mx-auto rounded-xl border border-slate-800 bg-slate-900 p-6">
-      <h1 class="text-2xl font-bold tracking-tight">WebMorph — Phase 0 Ready</h1>
-      <p class="text-slate-400 text-sm mt-1">Payment & Incident Operations Command Center</p>
+  <div class="min-h-screen transition-colors duration-300" :class="[theme.shellBg, densityClass]">
+    <ContextBar />
 
-      <div v-if="health" class="mt-4 rounded-lg bg-emerald-950/60 border border-emerald-700/50 p-4 text-sm">
-        <p class="font-semibold text-emerald-300">FastAPI Proxy Connected</p>
-        <pre class="mt-2 text-xs text-slate-300">{{ JSON.stringify(health, null, 2) }}</pre>
-      </div>
-
-      <div v-else-if="error" class="mt-4 rounded-lg bg-rose-950/60 border border-rose-700/50 p-4 text-sm text-rose-300">
-        Backend unreachable: {{ error }}
-      </div>
+    <!-- Toast feedback banner for simulated actions -->
+    <div
+      v-if="store.toast"
+      class="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl"
+      :class="
+        store.toast.type === 'error'
+          ? 'bg-rose-950 border-rose-500 text-rose-100'
+          : 'bg-emerald-950 border-emerald-500 text-emerald-100'
+      "
+    >
+      {{ store.toast.message }}
     </div>
-  </main>
+
+    <main class="px-4 py-5">
+      <div class="space-y-4 transition-all duration-300" :class="viewportFrameClass">
+        <IntentBar />
+
+        <div
+          v-if="store.error"
+          class="rounded-xl border border-rose-600 bg-rose-950/60 p-3 text-xs text-rose-200"
+        >
+          {{ store.error }}
+        </div>
+
+        <DynamicNav />
+        <MorphExplainer />
+        <MorphGrid />
+      </div>
+    </main>
+  </div>
 </template>
