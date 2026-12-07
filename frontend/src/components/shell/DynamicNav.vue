@@ -26,18 +26,18 @@ function goWizard(delta) {
 </script>
 
 <template>
-  <nav v-if="nav" class="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-    <!-- 1. Default Static Category Tabs (Cluttered Nav) -->
+  <nav v-if="nav" class="wm-surface rounded-xl p-3">
+    <!-- 1. Default Static Category Tabs -->
     <div v-if="nav.type === 'categories'" class="flex flex-wrap items-center gap-1.5">
-      <span class="text-xs text-slate-400 flex items-center gap-1 mr-2">
+      <span class="text-xs wm-text-muted flex items-center gap-1 mr-2 font-medium">
         <Layers class="w-3.5 h-3.5" /> Static Menus:
       </span>
       <button
         type="button"
         @click="store.setActiveStep('all')"
         :class="[
-          'px-2.5 py-1 rounded-md text-xs transition',
-          store.activeStep === 'all' ? 'bg-slate-700 text-white font-semibold' : 'text-slate-400 hover:text-white'
+          'px-2.5 py-1 rounded-md text-xs transition cursor-pointer',
+          store.activeStep === 'all' ? 'wm-btn-primary font-semibold' : 'wm-text-muted hover:opacity-100'
         ]"
       >
         All (16)
@@ -48,42 +48,42 @@ function goWizard(delta) {
         type="button"
         @click="store.setActiveStep(step.toLowerCase().replace(/ /g, '_'))"
         :class="[
-          'px-2.5 py-1 rounded-md text-xs transition',
+          'px-2.5 py-1 rounded-md text-xs transition cursor-pointer',
           store.activeStep === step.toLowerCase().replace(/ /g, '_')
-            ? 'bg-slate-700 text-white font-semibold'
-            : 'text-slate-400 hover:text-white'
+            ? 'wm-btn-primary font-semibold'
+            : 'wm-text-muted hover:opacity-100'
         ]"
       >
         {{ step }}
       </button>
     </div>
 
-    <!-- 2. Workflow Stepper (Investigation / Risk) -->
+    <!-- 2. Workflow Stepper -->
     <div v-else-if="nav.type === 'workflow'" class="flex flex-wrap items-center gap-2">
-      <span class="text-[11px] uppercase tracking-wider font-semibold text-indigo-400 mr-1">Task Sequence:</span>
+      <span class="text-[11px] uppercase tracking-wider font-semibold text-blue-600 dark:text-blue-400 mr-1">
+        Task Sequence:
+      </span>
       <template v-for="(step, idx) in nav.steps" :key="step">
         <button
           type="button"
           @click="store.setActiveStep(step)"
           :class="[
-            'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer',
-            store.activeStep === step
-              ? 'bg-indigo-600 text-white border-indigo-400'
-              : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-indigo-500'
+            'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer',
+            store.activeStep === step ? 'wm-btn-primary' : 'wm-btn-ghost'
           ]"
         >
-          <span class="w-4 h-4 rounded-full bg-black/30 flex items-center justify-center text-[10px]">
+          <span class="w-4 h-4 rounded-full bg-current/15 flex items-center justify-center text-[10px] font-bold">
             {{ idx + 1 }}
           </span>
           {{ formatLabel(step) }}
         </button>
-        <span v-if="idx < nav.steps.length - 1" class="text-slate-600 text-xs">→</span>
+        <span v-if="idx < nav.steps.length - 1" class="wm-text-muted text-xs">→</span>
       </template>
     </div>
 
-    <!-- 3. Emergency Strip (High Urgency) -->
+    <!-- 3. Emergency Strip -->
     <div v-else-if="nav.type === 'emergency'" class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 text-rose-400 text-xs font-bold uppercase tracking-wider">
+      <div class="flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs font-bold uppercase tracking-wider">
         <AlertOctagon class="w-4 h-4 animate-pulse" /> Emergency Response Strip
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -93,10 +93,10 @@ function goWizard(delta) {
           type="button"
           @click="store.setActiveStep(step)"
           :class="[
-            'px-3 py-1 rounded-md text-xs font-bold uppercase border transition',
+            'px-3 py-1 rounded-md text-xs font-bold uppercase border transition cursor-pointer',
             store.activeStep === step
-              ? 'bg-rose-600 text-white border-rose-400'
-              : 'bg-rose-950/60 text-rose-300 border-rose-800 hover:border-rose-500'
+              ? 'bg-rose-600 text-white border-rose-600'
+              : 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/30 hover:border-rose-500'
           ]"
         >
           {{ idx + 1 }}. {{ formatLabel(step) }}
@@ -105,18 +105,20 @@ function goWizard(delta) {
     </div>
 
     <!-- 4. Executive Outline -->
-    <div v-else-if="nav.type === 'outline'" class="flex flex-wrap items-center gap-3">
-      <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Executive Outline:</span>
+    <div v-else-if="nav.type === 'outline'" class="flex flex-wrap items-center gap-2.5">
+      <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+        Executive Outline:
+      </span>
       <button
         v-for="step in nav.steps"
         :key="step"
         type="button"
         @click="store.setActiveStep(step)"
         :class="[
-          'px-3 py-1 rounded-full text-xs font-medium border transition',
+          'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
           store.activeStep === step
-            ? 'bg-emerald-600 text-white border-emerald-400'
-            : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-emerald-500'
+            ? 'bg-emerald-600 text-white'
+            : 'wm-btn-ghost'
         ]"
       >
         {{ formatLabel(step) }}
@@ -136,7 +138,7 @@ function goWizard(delta) {
           type="button"
           :disabled="currentStepIndex === 0"
           @click="goWizard(-1)"
-          class="inline-flex items-center gap-1 px-4 py-2 rounded-lg border-2 border-yellow-400 text-yellow-300 font-bold disabled:opacity-40"
+          class="inline-flex items-center gap-1 px-4 py-2 rounded-lg border-2 border-yellow-400 text-yellow-300 font-bold disabled:opacity-40 cursor-pointer"
         >
           <ChevronLeft class="w-4 h-4" /> Previous
         </button>
@@ -144,7 +146,7 @@ function goWizard(delta) {
           type="button"
           :disabled="currentStepIndex >= nav.steps.length - 1"
           @click="goWizard(1)"
-          class="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-yellow-400 text-black font-bold disabled:opacity-40"
+          class="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-yellow-400 text-black font-bold disabled:opacity-40 cursor-pointer"
         >
           Next Step <ChevronRight class="w-4 h-4" />
         </button>

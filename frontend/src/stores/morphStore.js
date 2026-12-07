@@ -3,6 +3,9 @@ import { apiClient } from '../api/client'
 
 export const useMorphStore = defineStore('morph', {
   state: () => ({
+    colorMode: localStorage.getItem('wm_color_mode') || 'light',
+    manifest: null,
+    opsData: null,
     manifest: null,
     opsData: null,
     scenarios: [],
@@ -13,6 +16,7 @@ export const useMorphStore = defineStore('morph', {
       accessibility: false,
     },
     activeStep: 'all',
+    stepClickSeq: 0,
     isMorphing: false,
     isLoadingOps: false,
     actionBusy: false,
@@ -35,7 +39,13 @@ export const useMorphStore = defineStore('morph', {
         if (this.toast && Date.now() - this.toast.id >= 3800) {
           this.toast = null
         }
+      
       }, 4000)
+    },
+
+    toggleColorMode() {
+      this.colorMode = this.colorMode === 'light' ? 'dark' : 'light'
+      localStorage.setItem('wm_color_mode', this.colorMode)
     },
 
     async init() {
@@ -124,6 +134,7 @@ export const useMorphStore = defineStore('morph', {
 
     setActiveStep(step) {
       this.activeStep = step
+      this.stepClickSeq += 1
     },
 
     async executeAction(actionEndpoint, payload) {

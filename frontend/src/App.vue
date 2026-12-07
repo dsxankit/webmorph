@@ -10,7 +10,7 @@ import MorphExplainer from './components/shell/MorphExplainer.vue'
 import MorphGrid from './components/shell/MorphGrid.vue'
 
 const store = useMorphStore()
-const { theme, densityClass, viewportFrameClass } = useAdaptiveLayout(store)
+const { rootThemeClass, densityClass, viewportFrameClass } = useAdaptiveLayout(store)
 
 onMounted(() => {
   store.init()
@@ -18,17 +18,17 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen transition-colors duration-300" :class="[theme.shellBg, densityClass]">
+  <div class="wm-shell min-h-screen transition-colors duration-200" :class="[rootThemeClass, densityClass]">
     <ContextBar />
 
-    <!-- Toast feedback banner for simulated actions -->
+    <!-- Toast feedback banner -->
     <div
       v-if="store.toast"
-      class="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl"
+      class="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-lg"
       :class="
         store.toast.type === 'error'
-          ? 'bg-rose-950 border-rose-500 text-rose-100'
-          : 'bg-emerald-950 border-emerald-500 text-emerald-100'
+          ? 'bg-rose-600 border-rose-700 text-white'
+          : 'wm-btn-primary border-transparent'
       "
     >
       {{ store.toast.message }}
@@ -40,7 +40,7 @@ onMounted(() => {
 
         <div
           v-if="store.error"
-          class="rounded-xl border border-rose-600 bg-rose-950/60 p-3 text-xs text-rose-200"
+          class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300"
         >
           {{ store.error }}
         </div>

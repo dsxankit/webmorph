@@ -1,21 +1,26 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.theme-dark, .theme-dark *));
 
+/* =========================================================
+   1. Density Tokens
+   ========================================================= */
 :root {
   --wm-gap: 1rem;
   --wm-card-pad: 1rem;
-  --wm-font-size: 0.92rem;
+  --wm-font-size: 0.9rem;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 .density-compact {
   --wm-gap: 0.65rem;
-  --wm-card-pad: 0.75rem;
+  --wm-card-pad: 0.8rem;
   --wm-font-size: 0.84rem;
 }
 
 .density-comfortable {
   --wm-gap: 1.25rem;
   --wm-card-pad: 1.25rem;
-  --wm-font-size: 0.95rem;
+  --wm-font-size: 0.93rem;
 }
 
 .density-accessible {
@@ -24,53 +29,303 @@
   --wm-font-size: 1.125rem;
 }
 
+/* =========================================================
+   2. Neutral Theme Variables (Light / Dark / Accessible)
+   ========================================================= */
+.theme-light {
+  --wm-bg: #f7f7f8;
+  --wm-header: rgba(255, 255, 255, 0.86);
+  --wm-surface: #ffffff;
+  --wm-inset: #f4f4f5;
+  --wm-inset-hover: #e4e4e7;
+  --wm-border: #e4e4e7;
+  --wm-border-strong: #d4d4d8;
+  --wm-text: #09090b;
+  --wm-text-secondary: #3f3f46;
+  --wm-muted: #71717a;
+  --wm-accent: #18181b;
+  --wm-accent-hover: #27272a;
+  --wm-accent-fg: #ffffff;
+  --wm-shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 1px 1px rgba(9, 9, 11, 0.02);
+  color-scheme: light;
+}
+
+.theme-dark {
+  --wm-bg: #09090b;
+  --wm-header: rgba(17, 17, 19, 0.85);
+  --wm-surface: #111113;
+  --wm-inset: #18181b;
+  --wm-inset-hover: #27272a;
+  --wm-border: #27272a;
+  --wm-border-strong: #3f3f46;
+  --wm-text: #fafafa;
+  --wm-text-secondary: #d4d4d8;
+  --wm-muted: #a1a1aa;
+  --wm-accent: #fafafa;
+  --wm-accent-hover: #e4e4e7;
+  --wm-accent-fg: #09090b;
+  --wm-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+.theme-accessible {
+  --wm-bg: #000000;
+  --wm-header: #000000;
+  --wm-surface: #0a0a0a;
+  --wm-inset: #141414;
+  --wm-inset-hover: #262626;
+  --wm-border: #facc15;
+  --wm-border-strong: #fde047;
+  --wm-text: #ffffff;
+  --wm-text-secondary: #f4f4f5;
+  --wm-muted: #fef08a;
+  --wm-accent: #facc15;
+  --wm-accent-hover: #fde047;
+  --wm-accent-fg: #000000;
+  --wm-shadow: none;
+  color-scheme: dark;
+}
+
+/* =========================================================
+   3. Core Semantic Surfaces
+   ========================================================= */
+.wm-shell {
+  background-color: var(--wm-bg);
+  color: var(--wm-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.wm-header {
+  background-color: var(--wm-header);
+  border-bottom: 1px solid var(--wm-border);
+}
+
+.wm-surface {
+  background-color: var(--wm-surface);
+  border: 1px solid var(--wm-border);
+  box-shadow: var(--wm-shadow);
+}
+
+.wm-inset {
+  background-color: var(--wm-inset);
+  border: 1px solid var(--wm-border);
+}
+
 .wm-grid {
   gap: var(--wm-gap);
 }
 
 .wm-card {
+  background-color: var(--wm-surface);
+  border: 1px solid var(--wm-border);
+  box-shadow: var(--wm-shadow);
   padding: var(--wm-card-pad);
   font-size: var(--wm-font-size);
 }
 
-/* High-contrast accessible mode */
-.theme-accessible {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+.wm-divider {
+  border-color: var(--wm-border);
 }
 
-.theme-accessible .wm-card {
-  background-color: #0a0a0a !important;
-  border: 2px solid #facc15 !important;
-  color: #ffffff !important;
+.wm-text-secondary {
+  color: var(--wm-text-secondary);
 }
 
+.wm-text-muted {
+  color: var(--wm-muted);
+}
+
+.wm-btn-primary {
+  background-color: var(--wm-accent);
+  color: var(--wm-accent-fg);
+}
+.wm-btn-primary:hover {
+  background-color: var(--wm-accent-hover);
+}
+
+.wm-btn-ghost {
+  background-color: var(--wm-inset);
+  color: var(--wm-text-secondary);
+  border: 1px solid var(--wm-border);
+}
+.wm-btn-ghost:hover {
+  background-color: var(--wm-inset-hover);
+  color: var(--wm-text);
+}
+
+/* Subtle top template accents (neutral-first, never neon) */
+.wm-accent-investigation {
+  border-top: 2px solid #2563eb;
+}
+.wm-accent-emergency {
+  border-top: 2px solid #e11d48;
+}
+.wm-accent-executive {
+  border-top: 2px solid #059669;
+}
+
+/* Active Task Sequence / Step highlight (beats .wm-card shadow) */
+.wm-card-active {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35), var(--wm-shadow);
+}
+.wm-card-active.wm-accent-emergency {
+  border-color: #e11d48;
+  box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.35), var(--wm-shadow);
+}
+.wm-card-active.wm-accent-executive {
+  border-color: #059669;
+  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.35), var(--wm-shadow);
+}
+.theme-dark .wm-card-active:not(.wm-accent-emergency):not(.wm-accent-executive) {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.4), var(--wm-shadow);
+}
+.theme-accessible .wm-card-active {
+  border-color: #facc15;
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.65);
+}
+
+/* High-contrast accessible overrides */
+.theme-accessible .wm-card,
+.theme-accessible .wm-surface {
+  border-width: 2px;
+  border-color: #facc15;
+}
 .theme-accessible button,
 .theme-accessible input,
 .theme-accessible select {
   min-height: 48px;
   font-size: 1.05rem;
 }
-
 .theme-accessible button:focus-visible,
 .theme-accessible input:focus-visible {
   outline: 3px solid #facc15;
   outline-offset: 2px;
 }
 
-/* Smooth CSS Grid morphing animations */
+/* =========================================================
+   4. Automatic Light-Mode Neutral Bridge for All 18 Widgets
+   (Unlayered so it cleanly overrides Tailwind utility classes)
+   ========================================================= */
+.theme-light .wm-widget-body .bg-slate-950,
+.theme-light .wm-widget-body .bg-slate-950\/80,
+.theme-light .wm-widget-body .bg-slate-950\/70 {
+  background-color: #f4f4f5;
+}
+
+.theme-light .wm-widget-body .bg-slate-800 {
+  background-color: #e4e4e7;
+}
+.theme-light .wm-widget-body .hover\:bg-slate-700:hover {
+  background-color: #d4d4d8;
+}
+.theme-light .wm-widget-body .hover\:bg-slate-800\/40:hover {
+  background-color: #f4f4f5;
+}
+
+.theme-light .wm-widget-body .border-slate-800,
+.theme-light .wm-widget-body .border-slate-800\/80,
+.theme-light .wm-widget-body .border-slate-700,
+.theme-light .wm-widget-body .divide-slate-800\/80 > :not(:last-child),
+.theme-light .wm-widget-body .divide-slate-800\/70 > :not(:last-child) {
+  border-color: #e4e4e7;
+}
+
+.theme-light .wm-widget-body .text-white:not(button):not(.bg-rose-600):not(.bg-indigo-600):not(.bg-emerald-600),
+.theme-light .wm-widget-body .text-slate-100,
+.theme-light .wm-widget-body .text-slate-200 {
+  color: #09090b;
+}
+.theme-light .wm-widget-body .text-slate-300 {
+  color: #27272a;
+}
+.theme-light .wm-widget-body .text-slate-400,
+.theme-light .wm-widget-body .text-slate-500 {
+  color: #52525b;
+}
+
+/* Crisp light-mode semantic colors inside widgets */
+.theme-light .wm-widget-body .text-emerald-400,
+.theme-light .wm-widget-body .text-emerald-300,
+.theme-light .wm-widget-body .text-emerald-100 {
+  color: #047857;
+}
+.theme-light .wm-widget-body .bg-emerald-950,
+.theme-light .wm-widget-body .bg-emerald-950\/50 {
+  background-color: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.theme-light .wm-widget-body .text-rose-400,
+.theme-light .wm-widget-body .text-rose-300,
+.theme-light .wm-widget-body .text-rose-200,
+.theme-light .wm-widget-body .text-rose-100 {
+  color: #be123c;
+}
+.theme-light .wm-widget-body .bg-rose-950,
+.theme-light .wm-widget-body .bg-rose-950\/60,
+.theme-light .wm-widget-body .bg-rose-950\/30,
+.theme-light .wm-widget-body .bg-rose-950\/20 {
+  background-color: #fff1f2;
+  border-color: #fecdd3;
+}
+
+.theme-light .wm-widget-body .text-amber-300,
+.theme-light .wm-widget-body .text-amber-200 {
+  color: #b45309;
+}
+.theme-light .wm-widget-body .bg-amber-950,
+.theme-light .wm-widget-body .bg-amber-950\/40 {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+}
+
+.theme-light .wm-widget-body .text-indigo-300 {
+  color: #1d4ed8;
+}
+.theme-light .wm-widget-body .bg-indigo-600,
+.theme-light .wm-widget-body .bg-indigo-600\/80 {
+  background-color: #18181b;
+  color: #ffffff;
+}
+.theme-light .wm-widget-body .bg-indigo-500\/80 {
+  background-color: #27272a;
+}
+
+/* Also refine dark-mode widget slate -> neutral zinc */
+.theme-dark .wm-widget-body .bg-slate-950,
+.theme-dark .wm-widget-body .bg-slate-950\/80,
+.theme-dark .wm-widget-body .bg-slate-950\/70 {
+  background-color: #18181b;
+}
+.theme-dark .wm-widget-body .bg-slate-800 {
+  background-color: #27272a;
+}
+.theme-dark .wm-widget-body .border-slate-800,
+.theme-dark .wm-widget-body .border-slate-800\/80,
+.theme-dark .wm-widget-body .border-slate-700,
+.theme-dark .wm-widget-body .divide-slate-800\/80 > :not(:last-child),
+.theme-dark .wm-widget-body .divide-slate-800\/70 > :not(:last-child) {
+  border-color: #27272a;
+}
+.theme-dark .wm-widget-body .bg-indigo-500\/80 {
+  background-color: #52525b;
+}
+
+/* =========================================================
+   5. Smooth CSS Grid Morphing Animations
+   ========================================================= */
 .morph-move,
 .morph-enter-active,
 .morph-leave-active {
-  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
 .morph-enter-from,
 .morph-leave-to {
   opacity: 0;
-  transform: translateY(10px) scale(0.98);
+  transform: translateY(8px) scale(0.985);
 }
-
 .morph-leave-active {
   position: absolute;
 }

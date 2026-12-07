@@ -1,7 +1,5 @@
 export default {
   name: 'Executive Reporting Suite',
-  shellBg: 'bg-slate-950 text-slate-100',
-  cardClass: 'bg-slate-900/95 border border-emerald-500/30 shadow-lg shadow-emerald-950/20',
-  badgeClass: 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40',
-  accentText: 'text-emerald-400',
+  cardAccent: 'wm-accent-executive',
+  badgeClass: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25',
 }

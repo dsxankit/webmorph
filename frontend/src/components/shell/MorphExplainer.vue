@@ -11,45 +11,45 @@ const hasUserOverrides = computed(() =>
 </script>
 
 <template>
-  <section v-if="m" class="rounded-xl border border-slate-800 bg-slate-900/75 p-4 space-y-3">
+  <section v-if="m" class="wm-surface rounded-xl p-4 space-y-3">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="flex items-start gap-2.5 max-w-3xl">
-        <Info class="w-4 h-4 text-indigo-400 mt-0.5 shrink-0" />
+        <Info class="w-4 h-4 wm-text-muted mt-0.5 shrink-0" />
         <div>
           <div class="flex flex-wrap items-center gap-2 mb-1">
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Why this layout?</span>
-            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
+            <span class="text-xs font-bold uppercase tracking-wider">Why this layout?</span>
+            <span class="text-[11px] px-2 py-0.5 rounded wm-inset font-mono wm-text-secondary">
               intent: {{ m.intent }}
             </span>
-            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 flex items-center gap-1">
+            <span class="text-[11px] px-2 py-0.5 rounded wm-inset wm-text-secondary flex items-center gap-1">
               <Cpu class="w-3 h-3" /> {{ m.source }} ({{ Math.round(m.confidence * 100) }}%)
             </span>
             <span
               v-if="m.extracted_filters?.gateway"
-              class="text-[11px] px-2 py-0.5 rounded bg-amber-950/80 border border-amber-600/40 text-amber-300"
+              class="text-[11px] px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 font-medium"
             >
               filter: {{ m.extracted_filters.gateway }}
             </span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">{{ m.explanation }}</p>
+          <p class="text-xs sm:text-sm wm-text-secondary leading-relaxed">{{ m.explanation }}</p>
         </div>
       </div>
 
       <!-- Layout Feedback & Learned Override Controls -->
       <div v-if="store.isMorphed" class="flex flex-col items-end gap-2">
         <div class="flex items-center gap-1.5 text-xs">
-          <span class="text-slate-400 mr-1">Layout helpful?</span>
+          <span class="wm-text-muted mr-1">Layout helpful?</span>
           <button
             type="button"
             @click="store.rateLayout('upvote')"
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500 hover:text-emerald-300 transition cursor-pointer"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md wm-btn-ghost transition cursor-pointer"
           >
             <ThumbsUp class="w-3.5 h-3.5" /> Yes
           </button>
           <button
             type="button"
             @click="store.rateLayout('downvote')"
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-700 bg-slate-950 text-slate-300 hover:border-rose-500 hover:text-rose-300 transition cursor-pointer"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md wm-btn-ghost transition cursor-pointer"
           >
             <ThumbsDown class="w-3.5 h-3.5" /> Tune
           </button>
@@ -57,7 +57,7 @@ const hasUserOverrides = computed(() =>
             v-if="hasUserOverrides"
             type="button"
             @click="store.resetIntentPreferences()"
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-amber-700/60 bg-amber-950/40 text-amber-300 hover:bg-amber-900/50 transition cursor-pointer"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-medium transition cursor-pointer"
             title="Clear pinned/hidden widget overrides for this intent"
           >
             <RotateCcw class="w-3.5 h-3.5" /> Reset Learned
@@ -68,7 +68,7 @@ const hasUserOverrides = computed(() =>
           <span
             v-for="(note, idx) in m.adaptation_applied"
             :key="idx"
-            class="text-[11px] px-2 py-0.5 rounded-md bg-indigo-950/70 border border-indigo-700/40 text-indigo-200"
+            class="text-[11px] px-2 py-0.5 rounded-md wm-inset wm-text-secondary"
           >
             {{ note }}
           </span>
@@ -77,34 +77,36 @@ const hasUserOverrides = computed(() =>
     </div>
 
     <!-- Live Calculated Transformation Metrics -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-800/80">
-      <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-3 py-2">
-        <p class="text-[11px] text-slate-400">Visible Widgets</p>
-        <p class="text-base font-bold text-white">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t wm-divider">
+      <div class="rounded-lg wm-inset px-3 py-2">
+        <p class="text-[11px] wm-text-muted">Visible Widgets</p>
+        <p class="text-base font-bold">
           {{ m.metrics.visible_widgets }}
-          <span class="text-xs font-normal text-slate-500">/ {{ m.metrics.default_widgets }}</span>
+          <span class="text-xs font-normal wm-text-muted">/ {{ m.metrics.default_widgets }}</span>
         </p>
       </div>
-      <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-3 py-2">
-        <p class="text-[11px] text-slate-400">Irrelevant Hidden</p>
-        <p class="text-base font-bold text-emerald-400">
+      <div class="rounded-lg wm-inset px-3 py-2">
+        <p class="text-[11px] wm-text-muted">Irrelevant Hidden</p>
+        <p class="text-base font-bold text-emerald-700 dark:text-emerald-400">
           {{ m.metrics.hidden_irrelevant_widgets }}
-          <span class="text-xs font-normal text-slate-500">({{ m.metrics.noise_reduction_pct }}% less noise)</span>
+          <span class="text-xs font-normal wm-text-muted">({{ m.metrics.noise_reduction_pct }}% less noise)</span>
         </p>
       </div>
-      <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-3 py-2">
-        <p class="text-[11px] text-slate-400">Navigation Steps</p>
-        <p class="text-base font-bold text-white">
+      <div class="rounded-lg wm-inset px-3 py-2">
+        <p class="text-[11px] wm-text-muted">Navigation Steps</p>
+        <p class="text-base font-bold">
           {{ m.metrics.navigation_steps }}
-          <span class="text-xs font-normal text-slate-500 capitalize">({{ m.navigation.type }})</span>
+          <span class="text-xs font-normal wm-text-muted capitalize">({{ m.navigation.type }})</span>
         </p>
       </div>
-      <div class="rounded-lg bg-slate-950/80 border border-slate-800 px-3 py-2">
-        <p class="text-[11px] text-slate-400">Primary Task</p>
+      <div class="rounded-lg wm-inset px-3 py-2">
+        <p class="text-[11px] wm-text-muted">Primary Task</p>
         <p
           :class="[
             'text-base font-bold',
-            m.metrics.primary_task_status === 'Prioritized' ? 'text-emerald-400' : 'text-amber-400'
+            m.metrics.primary_task_status === 'Prioritized'
+              ? 'text-emerald-700 dark:text-emerald-400'
+              : 'text-amber-600 dark:text-amber-400'
           ]"
         >
           {{ m.metrics.primary_task_status }}

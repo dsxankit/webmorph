@@ -110,7 +110,7 @@ def build_default_manifest(context: ContextState | None = None) -> UIManifest:
             )
         )
 
-    categories = ["Finance", "Analytics", "Infrastructure", "Transactions", "Customer Ops", "Risk", "Compliance", "Reporting"]
+    categories = ["Finance", "Analytics", "Infrastructure", "Transactions", "Investigation", "Customer Ops", "Risk", "Compliance", "Reporting"]
     return UIManifest(
         intent="default_dashboard",
         confidence=1.0,

@@ -13,7 +13,6 @@ const LAYOUT_THEMES = {
   accessible: accessibleLayout,
 }
 
-// Explicit Tailwind literal classes so Tailwind v4 never purges dynamic spans
 const SPAN_CLASS_MAP = {
   1: 'lg:col-span-1',
   2: 'lg:col-span-2',
@@ -35,6 +34,11 @@ export function useAdaptiveLayout(store) {
     return LAYOUT_THEMES[template] || defaultLayout
   })
 
+  const rootThemeClass = computed(() => {
+    if (store.manifest?.layout?.high_contrast) return 'theme-accessible'
+    return store.colorMode === 'light' ? 'theme-light' : 'theme-dark'
+  })
+
   const densityClass = computed(() => {
     const density = store.manifest?.layout?.density || 'compact'
     return `density-${density}`
@@ -42,16 +46,13 @@ export function useAdaptiveLayout(store) {
 
   const isSingleColumn = computed(() => (store.manifest?.layout?.columns ?? 12) === 1)
 
-  const gridClasses = computed(() => {
-    return isSingleColumn.value
-      ? 'wm-grid grid grid-cols-1'
-      : 'wm-grid grid grid-cols-1 lg:grid-cols-12'
-  })
+  const gridClasses = computed(() =>
+    isSingleColumn.value ? 'wm-grid grid grid-cols-1' : 'wm-grid grid grid-cols-1 lg:grid-cols-12'
+  )
 
-  // Visual phone viewport simulator when Mobile context is active on desktop
   const viewportFrameClass = computed(() => {
     if (store.context.device === 'mobile') {
-      return 'max-w-md mx-auto rounded-3xl border-2 border-slate-700 bg-slate-950/90 p-3 shadow-2xl'
+      return 'max-w-md mx-auto rounded-3xl wm-surface p-3.5 shadow-xl'
     }
     return 'max-w-7xl mx-auto'
   })
@@ -63,6 +64,7 @@ export function useAdaptiveLayout(store) {
 
   return {
     theme,
+    rootThemeClass,
     densityClass,
     isSingleColumn,
     gridClasses,

@@ -1,34 +1,34 @@
 <script setup>
-import { Monitor, Smartphone, AlertTriangle, Eye, RotateCcw, Database } from 'lucide-vue-next'
+import { Monitor, Smartphone, AlertTriangle, Eye, RotateCcw, Database, Sun, Moon } from 'lucide-vue-next'
 import { useMorphStore } from '../../stores/morphStore'
 
 const store = useMorphStore()
 </script>
 
 <template>
-  <header class="border-b border-slate-800/90 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+  <header class="wm-header backdrop-blur-md sticky top-0 z-30 transition-colors">
     <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-2.5">
-        <div class="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center font-black text-white text-sm">
+        <div class="h-8 w-8 rounded-lg wm-btn-primary flex items-center justify-center font-black text-xs tracking-tight">
           WM
         </div>
         <div>
           <h1 class="text-sm font-bold tracking-tight leading-none">WebMorph</h1>
-          <p class="text-[11px] text-slate-400">Payment & Incident Command Center</p>
+          <p class="text-[11px] wm-text-muted mt-0.5">Payment & Incident Command Center</p>
         </div>
       </div>
 
-      <!-- Context Simulator Toggles -->
+      <!-- Context Simulator + Theme Toggle -->
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <!-- Device Simulator -->
-        <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5">
+        <div class="inline-flex rounded-lg wm-inset p-0.5">
           <button
             type="button"
             @click="store.updateContext({ device: 'desktop' })"
             :class="[
-              'flex items-center gap-1 px-2.5 py-1 rounded-md transition',
-              store.context.device === 'desktop' ? 'bg-indigo-600 text-white font-semibold' : 'text-slate-400 hover:text-white'
+              'flex items-center gap-1 px-2.5 py-1 rounded-md transition cursor-pointer',
+              store.context.device === 'desktop' ? 'wm-btn-primary font-semibold' : 'wm-text-muted hover:opacity-100'
             ]"
           >
             <Monitor class="w-3.5 h-3.5" /> Desktop
@@ -37,8 +37,8 @@ const store = useMorphStore()
             type="button"
             @click="store.updateContext({ device: 'mobile' })"
             :class="[
-              'flex items-center gap-1 px-2.5 py-1 rounded-md transition',
-              store.context.device === 'mobile' ? 'bg-indigo-600 text-white font-semibold' : 'text-slate-400 hover:text-white'
+              'flex items-center gap-1 px-2.5 py-1 rounded-md transition cursor-pointer',
+              store.context.device === 'mobile' ? 'wm-btn-primary font-semibold' : 'wm-text-muted hover:opacity-100'
             ]"
           >
             <Smartphone class="w-3.5 h-3.5" /> Mobile
@@ -46,19 +46,19 @@ const store = useMorphStore()
         </div>
 
         <!-- Urgency Simulator -->
-        <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5">
+        <div class="inline-flex rounded-lg wm-inset p-0.5">
           <button
             v-for="level in ['low', 'normal', 'high']"
             :key="level"
             type="button"
             @click="store.updateContext({ urgency: level })"
             :class="[
-              'flex items-center gap-1 px-2.5 py-1 rounded-md capitalize transition',
+              'flex items-center gap-1 px-2.5 py-1 rounded-md capitalize transition cursor-pointer',
               store.context.urgency === level
                 ? level === 'high'
                   ? 'bg-rose-600 text-white font-semibold'
-                  : 'bg-slate-700 text-white font-semibold'
-                : 'text-slate-400 hover:text-white'
+                  : 'wm-btn-primary font-semibold'
+                : 'wm-text-muted'
             ]"
           >
             <AlertTriangle v-if="level === 'high'" class="w-3.5 h-3.5" />
@@ -71,21 +71,33 @@ const store = useMorphStore()
           type="button"
           @click="store.updateContext({ accessibility: !store.context.accessibility })"
           :class="[
-            'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-medium transition',
+            'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-medium transition cursor-pointer',
             store.context.accessibility
               ? 'bg-yellow-400 text-black border-yellow-300 font-bold'
-              : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
+              : 'wm-btn-ghost'
           ]"
         >
           <Eye class="w-3.5 h-3.5" />
           {{ store.context.accessibility ? 'Accessibility: ON' : 'Accessibility' }}
         </button>
 
+        <!-- Light / Dark Mode Toggle -->
+        <button
+          type="button"
+          @click="store.toggleColorMode()"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg wm-btn-ghost transition cursor-pointer"
+          :title="store.context.accessibility ? 'Theme saved (Accessibility High-Contrast is currently overriding)' : 'Switch between Light and Dark mode'"
+        >
+          <Sun v-if="store.colorMode === 'dark'" class="w-3.5 h-3.5 text-amber-400" />
+          <Moon v-else class="w-3.5 h-3.5" />
+          <span>{{ store.colorMode === 'dark' ? 'Light' : 'Dark' }}</span>
+        </button>
+
         <!-- Reset Default 16-Widget Dashboard -->
         <button
           type="button"
           @click="store.loadDefault()"
-          class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-950 text-slate-300 hover:text-white hover:border-slate-500 transition"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg wm-btn-ghost transition cursor-pointer"
           title="Restore all 16 default dashboard widgets"
         >
           <RotateCcw class="w-3.5 h-3.5" /> 16-Widget Default
@@ -96,7 +108,7 @@ const store = useMorphStore()
           type="button"
           @click="store.resetDemoData()"
           :disabled="store.actionBusy"
-          class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:text-emerald-300 hover:border-emerald-700 transition"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg wm-btn-ghost transition cursor-pointer disabled:opacity-50"
           title="Reset SQLite synthetic payment incident data"
         >
           <Database class="w-3.5 h-3.5" /> Reset Data
