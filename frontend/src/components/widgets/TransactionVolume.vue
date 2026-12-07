@@ -26,6 +26,14 @@ const maxTotal = computed(() => Math.max(...(vol.value.series || []).map((s) => 
         </div>
         <span class="text-[9px] text-slate-500">{{ pt.label.slice(0, 2) }}h</span>
       </div>
+      <div class="flex items-center gap-4 pt-1 text-[10px] text-slate-400">
+      <span class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-sm bg-indigo-500/80 inline-block" /> Total Volume
+      </span>
+      <span class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block" /> Failed Share
+      </span>
+    </div>
     </div>
   </div>
 </template>

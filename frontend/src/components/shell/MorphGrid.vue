@@ -44,7 +44,7 @@ watch(
   <div v-if="store.manifest && store.opsData">
     <TransitionGroup name="morph" tag="div" :class="gridClasses">
       <article
-        v-for="widget in displayedWidgets"
+        v-for="widget in store.displayedWidgets"
         :key="widget.id"
         :data-wm-step="widget.step"
         :class="[

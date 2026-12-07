@@ -46,7 +46,8 @@ const store = useMorphStore()
         </div>
 
         <!-- Urgency Simulator -->
-        <div class="inline-flex rounded-lg wm-inset p-0.5">
+        <div class="inline-flex items-center rounded-lg wm-inset p-0.5">
+          <span class="px-2 text-[10px] font-semibold uppercase tracking-wider wm-text-muted">Urgency</span>
           <button
             v-for="level in ['low', 'normal', 'high']"
             :key="level"

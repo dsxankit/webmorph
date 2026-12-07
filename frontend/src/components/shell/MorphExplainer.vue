@@ -8,6 +8,20 @@ const m = computed(() => store.manifest)
 const hasUserOverrides = computed(() =>
   (m.value?.adaptation_applied || []).some((note) => note.includes('user_pinned') || note.includes('user_dismissed'))
 )
+const displayedCount = computed(() => store.displayedWidgets.length)
+const isStaticFiltered = computed(
+  () => m.value?.navigation?.type === 'categories' && store.activeStep && store.activeStep !== 'all'
+)
+const hiddenCount = computed(() =>
+  isStaticFiltered.value
+    ? Math.max(0, (m.value?.metrics?.default_widgets ?? 16) - displayedCount.value)
+    : (m.value?.metrics?.hidden_irrelevant_widgets ?? 0)
+)
+const noiseReductionPct = computed(() =>
+  isStaticFiltered.value
+    ? Math.round((hiddenCount.value / (m.value?.metrics?.default_widgets || 16)) * 1000) / 10
+    : (m.value?.metrics?.noise_reduction_pct ?? 0)
+)
 </script>
 
 <template>
@@ -36,6 +50,7 @@ const hasUserOverrides = computed(() =>
       </div>
 
       <!-- Layout Feedback & Learned Override Controls -->
+      <div>
       <div v-if="store.isMorphed" class="flex flex-col items-end gap-2">
         <div class="flex items-center gap-1.5 text-xs">
           <span class="wm-text-muted mr-1">Layout helpful?</span>
@@ -77,19 +92,20 @@ const hasUserOverrides = computed(() =>
     </div>
 
     <!-- Live Calculated Transformation Metrics -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t wm-divider">
-      <div class="rounded-lg wm-inset px-3 py-2">
+<div class="rounded-lg wm-inset px-3 py-2">
         <p class="text-[11px] wm-text-muted">Visible Widgets</p>
         <p class="text-base font-bold">
-          {{ m.metrics.visible_widgets }}
+          {{ displayedCount }}
           <span class="text-xs font-normal wm-text-muted">/ {{ m.metrics.default_widgets }}</span>
         </p>
       </div>
       <div class="rounded-lg wm-inset px-3 py-2">
-        <p class="text-[11px] wm-text-muted">Irrelevant Hidden</p>
+        <p class="text-[11px] wm-text-muted">
+          {{ isStaticFiltered ? 'Filtered Out (Manual)' : 'Irrelevant Hidden' }}
+        </p>
         <p class="text-base font-bold text-emerald-700 dark:text-emerald-400">
-          {{ m.metrics.hidden_irrelevant_widgets }}
-          <span class="text-xs font-normal wm-text-muted">({{ m.metrics.noise_reduction_pct }}% less noise)</span>
+          {{ hiddenCount }}
+          <span class="text-xs font-normal wm-text-muted">({{ noiseReductionPct }}% less noise)</span>
         </p>
       </div>
       <div class="rounded-lg wm-inset px-3 py-2">

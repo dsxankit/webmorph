@@ -20,5 +20,10 @@ const causes = computed(() => props.opsData?.root_cause_chart ?? [])
       </div>
     </div>
     <p v-if="!causes.length" class="text-xs text-emerald-400">Zero active failure clusters.</p>
+    <div v-if="causes.length" class="flex items-center gap-2 pt-1 text-[10px] text-slate-400">
+      <span class="w-6 h-2 rounded-full bg-gradient-to-r from-rose-500 to-amber-400 inline-block" />
+      <span>Bar length = share of total failed transactions</span>
+    </div>
   </div>
+  
 </template>

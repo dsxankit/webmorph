@@ -28,6 +28,17 @@ export const useMorphStore = defineStore('morph', {
   getters: {
     isMorphed: (state) => state.manifest && state.manifest.intent !== 'default_dashboard',
     visibleWidgets: (state) => state.manifest?.widgets ?? [],
+    displayedWidgets: (state) => {
+      const all = state.manifest?.widgets ?? []
+      if (
+        state.manifest?.navigation?.type === 'categories' &&
+        state.activeStep &&
+        state.activeStep !== 'all'
+      ) {
+        return all.filter((w) => w.step === state.activeStep)
+      }
+      return all
+    },
     allowedControls: (state) => state.manifest?.controls ?? [],
     hasControl: (state) => (controlId) => (state.manifest?.controls ?? []).includes(controlId),
   },
