@@ -1,8 +1,11 @@
 <script setup>
-import { Monitor, Smartphone, AlertTriangle, Eye, RotateCcw, Database, Sun, Moon } from 'lucide-vue-next'
+import { ref } from 'vue'
+import { Monitor, Smartphone, AlertTriangle, Eye, RotateCcw, Database, Sun, Moon, HelpCircle } from 'lucide-vue-next'
 import { useMorphStore } from '../../stores/morphStore'
+import GuideModal from './GuideModal.vue'
 
 const store = useMorphStore()
+const showGuide = ref(false)
 </script>
 
 <template>
@@ -19,7 +22,7 @@ const store = useMorphStore()
         </div>
       </div>
 
-      <!-- Context Simulator + Theme Toggle -->
+      <!-- Context Simulator + Theme + Guide -->
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <!-- Device Simulator -->
         <div class="inline-flex rounded-lg wm-inset p-0.5">
@@ -98,10 +101,11 @@ const store = useMorphStore()
         <button
           type="button"
           @click="store.loadDefault()"
-          class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg wm-btn-ghost transition cursor-pointer"
+          class="flex items-center justify-center p-1.5 rounded-lg wm-btn-ghost transition cursor-pointer"
           title="Restore all 16 default dashboard widgets"
+          aria-label="Restore all 16 default dashboard widgets"
         >
-          <RotateCcw class="w-3.5 h-3.5" /> 16-Widget Default
+          <RotateCcw class="w-3.5 h-3.5" />
         </button>
 
         <!-- Reset Synthetic Seed Data -->
@@ -114,7 +118,18 @@ const store = useMorphStore()
         >
           <Database class="w-3.5 h-3.5" /> Reset Data
         </button>
+
+        <!-- Quick Guide Modal Trigger -->
+        <button
+          type="button"
+          @click="showGuide = true"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg wm-btn-ghost transition cursor-pointer"
+          title="Open WebMorph Quick Guide & Terminology"
+        >
+          <HelpCircle class="w-3.5 h-3.5" /> Guide
+        </button>
       </div>
     </div>
   </header>
+  <GuideModal :open="showGuide" @close="showGuide = false" />
 </template>
