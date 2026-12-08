@@ -50,7 +50,6 @@ const noiseReductionPct = computed(() =>
       </div>
 
       <!-- Layout Feedback & Learned Override Controls -->
-      <div>
       <div v-if="store.isMorphed" class="flex flex-col items-end gap-2">
         <div class="flex items-center gap-1.5 text-xs">
           <span class="wm-text-muted mr-1">Layout helpful?</span>
@@ -92,7 +91,8 @@ const noiseReductionPct = computed(() =>
     </div>
 
     <!-- Live Calculated Transformation Metrics -->
-<div class="rounded-lg wm-inset px-3 py-2">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t wm-divider">
+      <div class="rounded-lg wm-inset px-3 py-2">
         <p class="text-[11px] wm-text-muted">Visible Widgets</p>
         <p class="text-base font-bold">
           {{ displayedCount }}

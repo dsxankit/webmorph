@@ -16,6 +16,7 @@ AllowedIntent = Literal[
     "executive_reporting",
     "accessible_refund_processing",
     "risk_and_fraud_review",
+    "out_of_scope",
 ]
 
 
@@ -47,12 +48,13 @@ Allowed intents:
 3. "executive_reporting": CFO summaries, daily settlements, revenue overviews, merchant trends, or exporting financial reports.
 4. "accessible_refund_processing": Reviewing, approving, or skipping pending customer refund requests or debit reversals.
 5. "risk_and_fraud_review": Investigating suspicious transactions, card BIN velocity spikes, chargebacks, or customer dispute tickets.
+6. "out_of_scope": Requests unrelated to FinTech payment operations, incidents, reporting, refunds, or fraud (e.g., general coding, trivia, weather, casual chat).
 
 Rules:
 - Set "inferred_urgency" to "high" if the prompt implies an active outage, spike, emergency, fraud attack, or immediate escalation; "low" for routine reporting; otherwise "none".
 - Set "inferred_accessibility" to true ONLY if the user asks for accessible, simplified, high-contrast, large-text, or step-by-step guided mode.
 - Set "gateway_filter" to "UPI", "Card", "NetBanking", or "Wallet" ONLY if explicitly mentioned or clearly implied; otherwise "none".
-- Write a concise 1-sentence "reasoning" explaining why this workspace matches the operator's goal.
+- Write ONE short sentence (under 25 words) for "reasoning".
 - Output ONLY valid JSON matching the required schema."""
 
 
@@ -154,14 +156,14 @@ def classify_intent_deterministic(prompt: str, context: ContextState) -> IntentR
         )
 
     return IntentResult(
-        intent="investigate_failed_transactions",
-        confidence=0.72,
-        inferred_urgency=inferred_urgency,
-        inferred_accessibility=inferred_accessibility,
-        extracted_filters=filters,
-        reasoning="Mapped general operational request to the focused investigation workspace to eliminate dashboard noise.",
-        source="deterministic",
-    )
+            intent="out_of_scope",
+            confidence=0.9,
+            inferred_urgency=None,
+            inferred_accessibility=False,
+            extracted_filters={},
+            reasoning="This prompt is outside payment and incident operations, so the default 16-widget workspace was kept.",
+            source="deterministic",
+        )
 
 
 
@@ -179,7 +181,7 @@ async def classify_intent_ollama(prompt: str, context: ContextState) -> IntentRe
         "format": LLMIntentPayload.model_json_schema(),
         "options": {
             "temperature": 0.1,
-            "num_predict": 220,
+            "num_predict": 300,
         },
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},

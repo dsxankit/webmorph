@@ -23,6 +23,15 @@ def get_default_manifest(
 @router.post("", response_model=UIManifest)
 async def morph_interface(request: MorphRequest, db: Session = Depends(get_db)):
     intent_result = await classify_intent(request.prompt, request.context)
+    if intent_result.intent == "out_of_scope":
+        manifest = build_default_manifest(request.context)
+        manifest.source = intent_result.source
+        manifest.confidence = intent_result.confidence
+        manifest.explanation = (
+            f"Unsupported prompt: {intent_result.reasoning} "
+            "Try a FinTech operations goal such as failed UPI transactions, gateway outages, CFO settlements, refunds, or fraud alerts."
+        )
+        return manifest
     return build_morphed_manifest(db, intent_result, request.context)
 
 
