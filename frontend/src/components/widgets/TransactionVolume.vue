@@ -11,8 +11,9 @@ const maxTotal = computed(() => Math.max(...(vol.value.series || []).map((s) => 
       <span class="text-2xl font-black text-white">{{ vol.total_24h ?? 0 }}</span>
       <span class="text-xs text-slate-400">{{ vol.pending_count ?? 0 }} pending</span>
     </div>
+
     <div class="flex items-end gap-1.5 h-20 pt-2">
-      <div v-for="pt in vol.series" :key="pt.label" class="flex-1 flex flex-col items-center gap-1">
+      <div v-for="pt in vol.series" :key="pt.label" class="flex-1 flex flex-col items-center gap-1 min-w-0">
         <div
           class="w-full rounded-t bg-indigo-500/80 relative overflow-hidden"
           :style="{ height: `${Math.max((pt.total / maxTotal) * 56, 6)}px` }"
@@ -26,14 +27,15 @@ const maxTotal = computed(() => Math.max(...(vol.value.series || []).map((s) => 
         </div>
         <span class="text-[9px] text-slate-500">{{ pt.label.slice(0, 2) }}h</span>
       </div>
-      <div class="flex items-center gap-4 pt-1 text-[10px] text-slate-400">
-      <span class="flex items-center gap-1.5">
+    </div>
+
+    <div class="flex items-center gap-4 pt-1 text-[10px] text-slate-400">
+      <span class="flex items-center gap-1.5 whitespace-nowrap">
         <span class="w-2.5 h-2.5 rounded-sm bg-indigo-500/80 inline-block" /> Total Volume
       </span>
-      <span class="flex items-center gap-1.5">
+      <span class="flex items-center gap-1.5 whitespace-nowrap">
         <span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block" /> Failed Share
       </span>
-    </div>
     </div>
   </div>
 </template>
