@@ -1,5 +1,11 @@
 # WebMorph — Payment & Incident Operations Command Center
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=for-the-badge&logo=vercel)](https://webmorph-psi.vercel.app/)
+
+- **Live Frontend:** [https://webmorph-psi.vercel.app/](https://webmorph-psi.vercel.app/)
+- **Backend API Health:** [https://webmorph-sztz.onrender.com/api/health](https://webmorph-sztz.onrender.com/api/health)
+- *(Note: The cloud demo runs the deterministic engine on Render's free tier; the first request may take 30–50 seconds to wake up.)*
+
 WebMorph transforms an overloaded 16-widget FinTech payment operations dashboard into a focused, task-native workspace based on **user intent, device context, urgency, accessibility needs, and learned operator preferences**.
 
 Rather than simply resizing cards with CSS media queries, WebMorph dynamically reconfigures **information hierarchy, widget selection, navigation structure, interaction sequence, UI density, and policy-gated action controls** in real time via a server-validated JSON UI Manifest.
